@@ -1,0 +1,72 @@
+start: statement+
+
+?statement: system_block
+          | target_stmt
+          | prepare_block
+          | protocol_block
+          | select_stmt
+          | window_stmt
+          | compute_stmt
+          | compare_stmt
+          | visualize_block
+          | export_stmt
+
+system_block: "SYSTEM" IDENT "{" system_prop+ "}"
+system_prop: "PROTEIN" STRING      -> prop_protein
+           | "LIGAND" STRING       -> prop_ligand
+           | "FORCEFIELD" IDENT    -> prop_forcefield
+           | "TOPOLOGY" STRING     -> prop_topology
+           | "TRAJECTORY" STRING   -> prop_trajectory
+
+target_stmt: "TARGET" IDENT
+
+prepare_block: "PREPARE" "{" func_call+ "}"
+
+protocol_block: "PROTOCOL" IDENT "{" stage+ "}"
+stage: "MINIMIZE" "(" [arg_list] ")"             -> stage_minimize
+     | "EQUILIBRATE" IDENT "(" [arg_list] ")"    -> stage_equilibrate
+     | "PRODUCE" "(" [arg_list] ")"              -> stage_produce
+
+select_stmt: "SELECT" IDENT "=" STRING
+
+window_stmt: "WINDOW" quantity "TO" quantity ("STRIDE" quantity)?
+
+compute_stmt: "COMPUTE" IDENT "=" func_call ("BLOCK_AVG" INT)?
+
+compare_stmt: "COMPARE" IDENT "VS" IDENT "ON" "[" ident_list "]"
+
+visualize_block: "VISUALIZE" "PYMOL" "TO" STRING "{" vis_prop+ "}"
+vis_prop: "HIGHLIGHT" IDENT "STYLE" IDENT            -> vis_highlight
+        | "SHOW_HBONDS" IDENT "MIN_OCCUPANCY" FLOAT  -> vis_hbonds
+        | "LABELS" ("ON" | "OFF")                    -> vis_labels
+
+export_stmt: "EXPORT" STRING "FORMAT" "[" ident_list "]"
+
+func_call: IDENT "(" [arg_list] ")"
+arg_list: arg ("," arg)*
+arg: IDENT "=" expr
+
+?expr: quantity
+     | STRING
+     | IDENT
+     | NUMBER
+
+quantity: NUMBER UNIT
+UNIT: "nm" | "A" | "angstrom"
+    | "fs" | "ps" | "ns" | "us"
+    | "kJ/mol" | "kcal/mol"
+    | "K" | "degC" | "deg" | "rad"
+    | "bar" | "mol/L"
+
+ident_list: IDENT ("," IDENT)*
+
+IDENT: /[a-zA-Z_][a-zA-Z0-9_]*/
+STRING: /"[^"\\]*(\\.[^"\\]*)*"/
+INT: /[0-9]+/
+NUMBER: /-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?/
+
+%import common.WS
+%import common.FLOAT
+%ignore WS
+COMMENT: /#[^\n]*/
+%ignore COMMENT
