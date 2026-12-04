@@ -13,7 +13,7 @@ from lark import Token, Tree
 
 # --- Pint Unit Registry Setup ---
 # Initialize unit registry and override/ensure domain-specific units
-ureg = pint.UnitRegistry()
+ureg: pint.UnitRegistry = pint.UnitRegistry()
 # CRITICAL: MDSL specifies that token 'A' means angstrom (10^-10 m), never Pint's default ampere!
 ureg.define("A = 1 * angstrom")
 # Define [angle] dimension so deg and rad have explicit [angle] dimensionality instead of dimensionless
