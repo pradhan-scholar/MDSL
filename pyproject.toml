@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mdsl"
-version = "0.2.3a0"
+version = "0.3.0a0"
 description = "Molecular Dynamics Domain-Specific Language"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -25,6 +25,10 @@ dev = [
     "ruff>=0.1.0",
     "mypy>=1.6.0",
 ]
+run = [
+    "openmm>=8.6",
+    "pdbfixer>=1.12",
+]
 
 [project.scripts]
 mdsl = "mdsl.cli:app"
@@ -38,6 +42,7 @@ mdsl = ["grammar.lark"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+extend-exclude = ["spike_envs", "mdsl_m1_clean", "mdsl_m1_snapshot", "mdsl_m1_snapshot_v2", "tests/golden"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "W"]
@@ -50,6 +55,7 @@ warn_unused_configs = true
 disallow_untyped_defs = true
 disallow_incomplete_defs = true
 check_untyped_defs = true
+exclude = ["tests/golden/.*"]
 
 [[tool.mypy.overrides]]
 module = [
@@ -61,3 +67,6 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
+markers = [
+    "run_stack: integration tests requiring OpenMM and PDBFixer",
+]

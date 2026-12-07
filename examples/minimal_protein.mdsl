@@ -1,0 +1,23 @@
+# Minimal protein-only M2a example (crambin, 1CRN, 46 residues).
+# Short durations and explicit checkpoint_every=0.1 ps are chosen so local CPU
+# smoke runs complete in under 1 minute and produce checkpoints for --resume.
+
+SYSTEM crambin_min {
+    PROTEIN "examples/1CRN.pdb"
+    FORCEFIELD amber14
+}
+
+TARGET local
+
+PREPARE {
+    protonate(ph=7.0)
+    solvate(padding=1.0 nm, water="tip3p")
+    add_ions(salt="NaCl", concentration=0.15 mol/L)
+}
+
+PROTOCOL quick_smoke {
+    MINIMIZE(max_iterations=100)
+    EQUILIBRATE NVT(temperature=300 K, duration=0.1 ps, timestep=2 fs)
+    EQUILIBRATE NPT(temperature=300 K, pressure=1 bar, duration=0.1 ps, timestep=2 fs)
+    PRODUCE(temperature=300 K, pressure=1 bar, duration=0.2 ps, timestep=2 fs, save_every=0.05 ps, checkpoint_every=0.1 ps)
+}
